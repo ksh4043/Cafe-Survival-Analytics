@@ -6,3 +6,7 @@ __pycache__/
 .ipynb_checkpoints/
 .tools/
 .tmp/
+
+# 제출용 Word 보고서(인적사항 포함)는 저장소에 올리지 않는다
+docs/report/*.docx
+docs/report/~$*
