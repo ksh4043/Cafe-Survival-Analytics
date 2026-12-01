@@ -352,7 +352,7 @@ def plot_competition_forest(radius: pd.DataFrame, samples: pd.DataFrame) -> None
     hr, low, high = (selected[column].to_numpy(float) for column in ("hazard_ratio_per_store", "hr_ci_lower", "hr_ci_upper"))
     axis.errorbar(hr, y, xerr=[hr - low, high - hr], fmt="o", color="#0072B2", ecolor="#0072B2", capsize=2.5)
     axis.axvline(1, color="#555555", linestyle="--", linewidth=1)
-    axis.set_xscale("log")
+    cox.plain_log_xaxis(axis)
     axis.set_yticks(y, selected["label"])
     axis.set_xlabel("경쟁 1개당 위험비 (95% 신뢰구간, 로그 축)")
     axis.set_title("반경·표본별 점포 단위 경쟁 연관")

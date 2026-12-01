@@ -233,14 +233,14 @@ def plot_period(rows: pd.DataFrame) -> None:
     fig,ax=plt.subplots(figsize=(9.5,5.4)); y=np.arange(len(p))
     for i,r in p.reset_index(drop=True).iterrows():
         ax.errorbar(r.hazard_ratio,i,xerr=[[r.hazard_ratio-r.hr_ci_lower],[r.hr_ci_upper-r.hazard_ratio]],fmt="o",color=COLORS.get(r.period,"#D55E00"),capsize=3,ms=7)
-    ax.axvline(1,color=COLORS["기준선"],lw=1); ax.set_xscale("log"); ax.set_yticks(y,p.period); ax.set_xlabel("프랜차이즈 1개 증가당 폐업 위험비"); ax.set_title("개업 시기별 프랜차이즈 경쟁 위험비"); ax.grid(axis="x",alpha=.25); fig.tight_layout(); fig.savefig(FIG/"07_extended_period_competition_hr.png",dpi=200); plt.close(fig)
+    ax.axvline(1,color=COLORS["기준선"],lw=1); cox_main.plain_log_xaxis(ax); ax.set_yticks(y,p.period); ax.set_xlabel("프랜차이즈 1개 증가당 폐업 위험비"); ax.set_title("개업 시기별 프랜차이즈 경쟁 위험비"); ax.grid(axis="x",alpha=.25); fig.tight_layout(); fig.savefig(FIG/"07_extended_period_competition_hr.png",dpi=200); plt.close(fig)
 
 
 def plot_comparison(main: pd.DataFrame, extended: pd.DataFrame) -> None:
     p=pd.concat([main.assign(sample="주 분석 기간"),extended.assign(sample="확장 기간")]); p=p.loc[p.variable.eq("comp_fran_r200")]
     fig,ax=plt.subplots(figsize=(8.8,4.4)); y=np.arange(len(p))
     for i,r in p.reset_index(drop=True).iterrows(): ax.errorbar(r.hazard_ratio,i,xerr=[[r.hazard_ratio-r.hr_ci_lower],[r.hr_ci_upper-r.hazard_ratio]],fmt="o",color="#D55E00",capsize=3,ms=7)
-    ax.axvline(1,color=COLORS["기준선"],lw=1); ax.set_xscale("log"); ax.set_yticks(y,p["sample"]); ax.set_xlabel("프랜차이즈 1개 증가당 폐업 위험비"); ax.set_title("주 분석과 확장 기간의 프랜차이즈 경쟁 추정치"); ax.grid(axis="x",alpha=.25); fig.tight_layout(); fig.savefig(FIG/"07_extended_franchise_comparison.png",dpi=200); plt.close(fig)
+    ax.axvline(1,color=COLORS["기준선"],lw=1); cox_main.plain_log_xaxis(ax); ax.set_yticks(y,p["sample"]); ax.set_xlabel("프랜차이즈 1개 증가당 폐업 위험비"); ax.set_title("주 분석과 확장 기간의 프랜차이즈 경쟁 추정치"); ax.grid(axis="x",alpha=.25); fig.tight_layout(); fig.savefig(FIG/"07_extended_franchise_comparison.png",dpi=200); plt.close(fig)
 
 
 def main() -> None:

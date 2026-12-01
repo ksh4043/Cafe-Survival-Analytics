@@ -16,6 +16,7 @@ import matplotlib.font_manager as font_manager
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter, NullLocator
 from lifelines import CoxPHFitter, CoxTimeVaryingFitter
 from lifelines.statistics import proportional_hazard_test
 from scipy.stats import chi2
@@ -55,6 +56,33 @@ def configure_matplotlib() -> None:
         "axes.spines.top": False,
         "axes.spines.right": False,
     })
+
+
+def plain_log_xaxis(axis) -> None:
+    """Use readable decimal major ticks on a log-scaled hazard-ratio axis.
+
+    Matplotlib's default logarithmic formatter uses mathtext, whose minus glyph
+    is not available in Malgun Gothic.  Keep the automatically determined axis
+    limits and replace only its ticks and labels.
+    """
+    axis.set_xscale("log")
+    lower, upper = axis.get_xlim()
+    steps = (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0)
+    choices = []
+    for step in steps:
+        first = np.ceil(lower / step) * step
+        last = np.floor(upper / step) * step
+        count = max(0, int(round((last - first) / step)) + 1)
+        if 4 <= count <= 7:
+            choices.append((abs(count - 5), step))
+    step = min(choices)[1] if choices else min(steps, key=lambda value: abs((upper - lower) / value - 5))
+    ticks = np.arange(np.ceil(lower / step), np.floor(upper / step) + 1) * step
+    ticks = np.unique(np.r_[ticks, 1.0])
+    decimals = 3 if step < 0.01 else 2
+    axis.xaxis.set_major_locator(FixedLocator(ticks))
+    axis.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.{decimals}f}"))
+    axis.xaxis.set_minor_locator(NullLocator())
+    axis.xaxis.set_minor_formatter(NullFormatter())
 
 
 def fmt_number(value: float | int | None, digits: int = 0) -> str:
@@ -447,7 +475,7 @@ def plot_forest(coefficients: pd.DataFrame) -> None:
     high = selected["hr_ci_upper"].to_numpy(float)
     ax.errorbar(hr, y, xerr=[hr - low, high - hr], fmt="o", color="#0072B2", ecolor="#0072B2", capsize=3)
     ax.axvline(1, color="#555555", linestyle="--", linewidth=1)
-    ax.set_xscale("log")
+    plain_log_xaxis(ax)
     ax.set_yticks(y, selected["variable_label"])
     ax.set_xlabel("위험비 (로그 축, 95% 신뢰구간)")
     ax.set_title("상권 + 점포 단위 경쟁 모형의 위험비")

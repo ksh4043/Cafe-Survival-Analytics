@@ -165,7 +165,7 @@ def plot_forest(coefs: pd.DataFrame, out: Path) -> None:
     ax.set_yticks(y, plot["표시"])
     ax.set_xlabel("폐업 위험비 (주변 점포 1개 증가)")
     ax.set_title("200m 안 경쟁 점포 유형별 폐업 위험비")
-    ax.set_xscale("log")
+    cox.plain_log_xaxis(ax)
     ax.grid(axis="x", alpha=.25)
     fig.tight_layout(); fig.savefig(out, dpi=200); plt.close(fig)
 
@@ -178,7 +178,7 @@ def plot_distance(coefs: pd.DataFrame, out: Path) -> None:
     for i, row in plot.iterrows():
         color = "#0072B2" if "개인" in row["표시"] else "#D55E00"
         ax.errorbar(row["위험비"], i, xerr=[[row["위험비"]-row["신뢰구간 하한"]], [row["신뢰구간 상한"]-row["위험비"]]], fmt="o", color=color, capsize=3, markersize=7)
-    ax.axvline(1, color="#555555", lw=1); ax.set_yticks(y, plot["표시"]); ax.set_xscale("log")
+    ax.axvline(1, color="#555555", lw=1); ax.set_yticks(y, plot["표시"]); cox.plain_log_xaxis(ax)
     ax.set_xlabel("폐업 위험비 (주변 점포 1개 증가)"); ax.set_title("거리 구간별 경쟁과 폐업 위험비"); ax.grid(axis="x", alpha=.25)
     fig.tight_layout(); fig.savefig(out, dpi=200); plt.close(fig)
 
